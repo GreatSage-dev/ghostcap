@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { computeConstantProductExit } from '@/lib/ghostcap';
+import { prefersReducedMotion, useScrollReveal } from '@/components/ScrollReveal';
 
 interface TrendingRow {
   mint: string;
@@ -31,6 +32,13 @@ export default function LandingPage() {
   const [sourceUrl, setSourceUrl] = useState<string>('');
   const [simSellUsd, setSimSellUsd] = useState<number>(10000);
 
+  const mainRef = useRef<HTMLElement | null>(null);
+  const curveSectionRef = useRef<HTMLElement | null>(null);
+  const curvePathRef = useRef<SVGPathElement | null>(null);
+  const pearlRef = useRef<SVGCircleElement | null>(null);
+
+  useScrollReveal(mainRef, [topTokens.length]);
+
   useEffect(() => {
     fetch('/api/trending')
       .then((r) => r.json())
@@ -39,6 +47,87 @@ export default function LandingPage() {
         if (typeof d.sourceUrl === 'string') setSourceUrl(d.sourceUrl);
       })
       .catch(() => {});
+  }, []);
+
+  // Scroll-linked pearl gliding along #curve SVG path + stroke-dashoffset draw-in
+  useEffect(() => {
+    const section = curveSectionRef.current;
+    const path = curvePathRef.current;
+    const pearl = pearlRef.current;
+    if (!section || !path || !pearl) return;
+
+    const len = path.getTotalLength();
+    if (!Number.isFinite(len) || len <= 0) return;
+
+    const placePearlAt = (t: number) => {
+      const pt = path.getPointAtLength(len * t);
+      pearl.setAttribute('cx', pt.x.toFixed(1));
+      pearl.setAttribute('cy', pt.y.toFixed(1));
+    };
+
+    if (prefersReducedMotion()) {
+      placePearlAt(0.56);
+      return;
+    }
+
+    // Prepare stroke-dashoffset draw-in
+    path.style.strokeDasharray = `${len}`;
+    const initRect = section.getBoundingClientRect();
+    const initVh = window.innerHeight || 900;
+    let observer: IntersectionObserver | null = null;
+
+    if (initRect.top < initVh * 0.92 && initRect.bottom > 0) {
+      path.style.strokeDashoffset = '0';
+    } else {
+      path.style.strokeDashoffset = `${len}`;
+      if (typeof IntersectionObserver !== 'undefined') {
+        observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                path.style.strokeDashoffset = '0';
+                observer?.disconnect();
+                break;
+              }
+            }
+          },
+          { threshold: 0.14 }
+        );
+        observer.observe(section);
+      } else {
+        path.style.strokeDashoffset = '0';
+      }
+    }
+
+    // rAF-throttled scroll listener mapping section progress to [0.18, 0.88]
+    let rafId: number | null = null;
+
+    const updatePearl = () => {
+      rafId = null;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const raw = (vh - rect.top) / (vh + rect.height);
+      const clamped = Math.max(0, Math.min(1, raw));
+      const t = 0.18 + clamped * (0.88 - 0.18);
+      placePearlAt(t);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updatePearl);
+      }
+    };
+
+    updatePearl();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const lead = topTokens[0];
@@ -72,7 +161,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main>
+      <main ref={mainRef}>
         {/* SECTION 1: Luminous Curved Emerald Light-Ribbon Hero (Image 1 inspired) */}
         <section className="hero-stage">
           <svg
@@ -140,7 +229,7 @@ export default function LandingPage() {
         {/* SECTION 2: Editorial Statement + 3-Metric Hairline Strip (Image 4 inspired) */}
         <section id="thesis" className="editorial-band">
           <div className="wrap">
-            <p className="editorial-statement">
+            <p className="editorial-statement" data-reveal="">
               GhostCap audits Solana long-tail tokens against live CoinGecko DEX pool reserves{' '}
               <span className="dim">
                 to expose unbacked paper valuations, compute constant-product exit cashout, and stamp verifiable proofs on Solana.
@@ -148,17 +237,17 @@ export default function LandingPage() {
             </p>
 
             <div className="metric-trio num">
-              <div className="metric-cell">
+              <div className="metric-cell" data-reveal="" style={{ '--reveal-delay': '0ms' } as React.CSSProperties}>
                 <div className="metric-big">{heroPct}</div>
                 <div className="metric-cap">
                   {lead ? `${lead.symbol} Unbacked Paper FDV (Live)` : 'Live Unbacked Paper FDV'}
                 </div>
               </div>
-              <div className="metric-cell">
+              <div className="metric-cell" data-reveal="" style={{ '--reveal-delay': '80ms' } as React.CSSProperties}>
                 <div className="metric-big">x · y = k</div>
                 <div className="metric-cap">Multi-Pool Constant-Product Exit Math</div>
               </div>
-              <div className="metric-cell">
+              <div className="metric-cell" data-reveal="" style={{ '--reveal-delay': '160ms' } as React.CSSProperties}>
                 <div className="metric-big">0 Keys</div>
                 <div className="metric-cap">Instant Solana RPC Wallet Scan + Blinks</div>
               </div>
@@ -167,8 +256,8 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 3: Glowing Emerald Liquidity Curve Stage (Image 2 inspired) */}
-        <section id="curve" className="curve-band">
-          <div className="wrap curve-header">
+        <section id="curve" ref={curveSectionRef} className="curve-band">
+          <div className="wrap curve-header" data-reveal="">
             <div className="curve-kicker">
               <span>{lead ? `Live CoinGecko Signal · ${lead.symbol}` : 'Live Solana Long-Tail Signal'}</span>
               <span style={{ color: 'var(--emerald)' }}>↗</span>
@@ -198,6 +287,8 @@ export default function LandingPage() {
                 </radialGradient>
               </defs>
               <path
+                ref={curvePathRef}
+                className="curve-path-animated"
                 d="M -20 275 C 120 245, 220 200, 320 250 C 440 310, 560 175, 700 180 C 840 185, 930 220, 1040 140 C 1170 50, 1300 35, 1460 10"
                 fill="none"
                 stroke="url(#curveLine)"
@@ -206,11 +297,11 @@ export default function LandingPage() {
                 filter="url(#curveGlow)"
               />
               {/* Luminous Pearl Node riding the curve */}
-              <circle cx="858" cy="186" r="22" fill="url(#pearlGrad)" filter="url(#curveGlow)" />
+              <circle ref={pearlRef} cx="858" cy="186" r="22" fill="url(#pearlGrad)" filter="url(#curveGlow)" />
             </svg>
           </div>
 
-          <div className="wrap curve-copy">
+          <div className="wrap curve-copy" data-reveal="" style={{ '--reveal-delay': '80ms' } as React.CSSProperties}>
             <h3>Real Pool Depth, Not Paper Illusions</h3>
             <p>
               {lead
@@ -226,7 +317,7 @@ export default function LandingPage() {
         {/* SECTION 4: Full-Width Open-Ground Live Liquidity Tape & Exit Simulator (Zero Cards) */}
         <section id="live-ledger" className="ledger-band">
           <div className="wrap">
-            <div className="ledger-top">
+            <div className="ledger-top" data-reveal="">
               <div>
                 <h2>Live Solana Long-Tail Liquidity Tape</h2>
                 <p>
@@ -268,10 +359,14 @@ export default function LandingPage() {
                 </thead>
                 <tbody>
                   {topTokens.length > 0 ? (
-                    topTokens.map((t) => {
+                    topTokens.map((t, idx) => {
                       const sim = computeConstantProductExit(simSellUsd, t.reserveUsd);
                       return (
-                        <tr key={t.mint}>
+                        <tr
+                          key={t.mint}
+                          data-reveal=""
+                          style={{ '--reveal-delay': `${Math.min(idx, 6) * 55}ms` } as React.CSSProperties}
+                        >
                           <td>
                             <strong style={{ color: 'var(--ink)' }}>{t.symbol}</strong>{' '}
                             <span className="mono" style={{ fontSize: 12, color: 'var(--muted-dim)' }}>
@@ -290,7 +385,10 @@ export default function LandingPage() {
                             {t.ghostCap.ghostCapPct}%
                           </td>
                           <td>
-                            <Link href="/app" style={{ color: 'var(--emerald)', fontWeight: 600 }}>
+                            <Link
+                              href={`/app?mint=${encodeURIComponent(t.mint)}&sell=${simSellUsd}`}
+                              style={{ color: 'var(--emerald)', fontWeight: 600 }}
+                            >
                               Inspect ↗
                             </Link>
                           </td>
@@ -322,7 +420,7 @@ export default function LandingPage() {
         {/* SECTION 5: Sticky Left / Flowing Right Hairline Architecture Ledger (Zero Cards) */}
         <section id="how-it-works" className="split-ledger-band">
           <div className="wrap split-ledger">
-            <div className="split-sticky">
+            <div className="split-sticky" data-reveal="">
               <h2>Paper valuation is a headline. Pool depth is the exit.</h2>
               <p>
                 GhostCap replaces surface market caps with deterministic reserve accounting across every active Solana DEX pool, plus zero-wallet RPC scans and verifiable on-chain proofs.
@@ -334,7 +432,7 @@ export default function LandingPage() {
             </div>
 
             <div className="split-rows">
-              <div className="split-row">
+              <div className="split-row" data-reveal="" style={{ '--reveal-delay': '0ms' } as React.CSSProperties}>
                 <div className="split-row-head">
                   <h3>Multi-Pool CoinGecko Reserve Aggregation</h3>
                   <span className="split-row-meta mono">/networks/solana/tokens/&#123;mint&#125;/pools</span>
@@ -344,7 +442,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="split-row">
+              <div className="split-row" data-reveal="" style={{ '--reveal-delay': '75ms' } as React.CSSProperties}>
                 <div className="split-row-head">
                   <h3>Deterministic Constant-Product Exit Math</h3>
                   <span className="split-row-meta mono">out = (R · sell) / (R + sell)</span>
@@ -354,7 +452,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="split-row">
+              <div className="split-row" data-reveal="" style={{ '--reveal-delay': '150ms' } as React.CSSProperties}>
                 <div className="split-row-head">
                   <h3>Zero-Wallet Solana Mainnet-Beta RPC Scan</h3>
                   <span className="split-row-meta mono">getParsedTokenAccountsByOwner</span>
@@ -364,7 +462,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="split-row">
+              <div className="split-row" data-reveal="" style={{ '--reveal-delay': '225ms' } as React.CSSProperties}>
                 <div className="split-row-head">
                   <h3>On-Chain Solana Actions &amp; Memo Blinks</h3>
                   <span className="split-row-meta mono">MemoSq4g...mfcHr</span>
@@ -380,19 +478,19 @@ export default function LandingPage() {
         {/* SECTION 6: Edge-to-Edge Architectural Proof Band & Closing CTA (Zero Cards) */}
         <section id="verify" className="arch-band">
           <div className="wrap arch-grid num">
-            <div className="arch-cell">
+            <div className="arch-cell" data-reveal="" style={{ '--reveal-delay': '0ms' } as React.CSSProperties}>
               <div className="arch-cell-val">Live CoinGecko Onchain</div>
               <p>
                 Direct support for Pro (<code className="mono">x-cg-pro-api-key</code>), Demo (<code className="mono">x-cg-demo-api-key</code>), and public GeckoTerminal Solana endpoints with zero mocked arrays.
               </p>
             </div>
-            <div className="arch-cell">
+            <div className="arch-cell" data-reveal="" style={{ '--reveal-delay': '80ms' } as React.CSSProperties}>
               <div className="arch-cell-val">Solana Mainnet-Beta</div>
               <p>
                 Live RPC token account scanning plus signable Solana Actions / Blinks transactions targeting the official SPL Memo program.
               </p>
             </div>
-            <div className="arch-cell">
+            <div className="arch-cell" data-reveal="" style={{ '--reveal-delay': '160ms' } as React.CSSProperties}>
               <div className="arch-cell-val">12 / 12 Vitest Invariants</div>
               <p>
                 Deterministic unit tests covering multi-pool aggregation, whale sell-cap bounds, zero-reserve hardening, and Solana Memo TX serialization.
@@ -401,7 +499,7 @@ export default function LandingPage() {
           </div>
 
           <div className="closing-band">
-            <div className="wrap">
+            <div className="wrap" data-reveal="">
               <h2>Check real liquidity before you sign.</h2>
               <p>
                 Audit any Solana token mint, inspect every live DEX pool reserve, or scan any wallet address in seconds.

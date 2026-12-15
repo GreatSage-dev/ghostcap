@@ -1,0 +1,383 @@
+/* Scoped styles for /app Live Liquidity Cockpit */
+
+.cockpit-bar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 360px;
+  max-width: 620px;
+  min-width: 0;
+}
+
+.cockpit-bar-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Watchlist Strip */
+.watchlist-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.watchlist-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.watchlist-items {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.watchlist-empty {
+  font-size: 13px;
+  color: var(--muted-dim);
+  white-space: nowrap;
+}
+
+.watchlist-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.watchlist-chip.is-active {
+  border-color: var(--emerald);
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.watchlist-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.watchlist-chip-btn:hover {
+  color: var(--emerald-bright);
+}
+
+.watchlist-chip-pct {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.watchlist-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.watchlist-chip-remove:hover {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+/* Panel Header & Pin Controls */
+.audit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.audit-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Compact secondary button */
+.btn-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.btn-compact:hover {
+  border-color: var(--emerald);
+  color: #FFFFFF;
+}
+
+.btn-compact.is-pinned {
+  border-color: var(--emerald);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--emerald-bright);
+}
+
+.btn-compact:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 5-Tier Exit Slippage Ladder */
+.ladder-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.ladder-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ladder-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.ladder-hint {
+  font-size: 12px;
+  color: var(--muted-dim);
+}
+
+.ladder-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ladder-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.ladder-cell:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.ladder-cell.is-selected {
+  border-color: var(--emerald);
+  background: rgba(52, 211, 153, 0.08);
+}
+
+.ladder-size {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ladder-cash {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ladder-impact {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.impact-ok {
+  color: var(--emerald);
+}
+
+.impact-warn {
+  color: var(--warn);
+}
+
+.impact-err {
+  color: var(--err);
+}
+
+/* Trade Action Rail */
+.action-rail {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.verify-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.verify-label {
+  color: var(--muted-dim);
+  font-size: 12px;
+  margin-right: 2px;
+}
+
+.verify-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  font-size: 12.5px;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.verify-link:hover {
+  border-color: var(--emerald);
+  color: var(--emerald-bright);
+}
+
+/* Tables responsive wrapper */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pool-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Wallet Status Banner */
+.wallet-notice {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-deep);
+  color: var(--muted);
+}
+
+.wallet-notice.is-warn {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: var(--warn-soft);
+  color: #FDE68A;
+}
+
+.wallet-notice.is-ok {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: var(--ok-soft);
+  color: var(--emerald-bright);
+}
+
+.wallet-holding-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+.audit-pill-hint {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--emerald);
+  opacity: 0.85;
+}
+
+@media (max-width: 860px) {
+  .ladder-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 16px;
+  }
+  .cockpit-main {
+    padding: 88px 0 56px;
+  }
+  .panel {
+    padding: 18px 16px;
+  }
+  .ladder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cockpit-bar-subrow {
+    justify-content: flex-start;
+  }
+}

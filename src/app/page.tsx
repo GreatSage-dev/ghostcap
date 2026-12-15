@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { computeConstantProductExit } from '@/lib/ghostcap';
 
 interface TrendingRow {
   mint: string;
@@ -27,12 +28,15 @@ function fmtUsd(n: number) {
 
 export default function LandingPage() {
   const [topTokens, setTopTokens] = useState<TrendingRow[]>([]);
+  const [sourceUrl, setSourceUrl] = useState<string>('');
+  const [simSellUsd, setSimSellUsd] = useState<number>(10000);
 
   useEffect(() => {
     fetch('/api/trending')
       .then((r) => r.json())
       .then((d) => {
-        if (Array.isArray(d.tokens)) setTopTokens(d.tokens.slice(0, 4));
+        if (Array.isArray(d.tokens)) setTopTokens(d.tokens.slice(0, 6));
+        if (typeof d.sourceUrl === 'string') setSourceUrl(d.sourceUrl);
       })
       .catch(() => {});
   }, []);
@@ -56,7 +60,8 @@ export default function LandingPage() {
           <nav className="nav-pills" aria-label="Primary">
             <a href="#thesis">Thesis</a>
             <a href="#curve">Live Signal</a>
-            <a href="#tools">Tools</a>
+            <a href="#live-ledger">Liquidity Tape</a>
+            <a href="#how-it-works">How It Works</a>
             <a href="https://github.com/GreatSage-dev/ghostcap" target="_blank" rel="noopener">GitHub</a>
           </nav>
 
@@ -218,86 +223,202 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* SECTION 4: Two-Column Sculptural Feature Showcase (Image 4 bottom inspired) */}
-        <section id="tools" className="showcase-band">
+        {/* SECTION 4: Full-Width Open-Ground Live Liquidity Tape & Exit Simulator (Zero Cards) */}
+        <section id="live-ledger" className="ledger-band">
           <div className="wrap">
-            <div className="showcase-frame">
-              <div className="showcase-head">
-                <h2>Essential Tools For Solana Traders</h2>
-                <p>Live CoinGecko pool reserves paired with zero-wallet Solana RPC inspection and on-chain Memo Blinks.</p>
+            <div className="ledger-top">
+              <div>
+                <h2>Live Solana Long-Tail Liquidity Tape</h2>
+                <p>
+                  Drag the sell size to run constant-product AMM exit math across live CoinGecko trending Solana pools. Click any token to inspect every DEX pool in the cockpit.
+                </p>
+              </div>
+              <div className="sim-control">
+                <div className="sim-control-head">
+                  <span style={{ color: 'var(--muted)' }}>Simulated Sell Order</span>
+                  <strong className="num" style={{ fontSize: 18, color: 'var(--emerald)' }}>
+                    {fmtUsd(simSellUsd)}
+                  </strong>
+                </div>
+                <input
+                  type="range"
+                  min={500}
+                  max={50000}
+                  step={500}
+                  value={simSellUsd}
+                  onChange={(e) => setSimSellUsd(Number(e.target.value))}
+                  aria-label="Simulated sell order in USD"
+                  style={{ width: '100%', accentColor: '#34D399' }}
+                />
+              </div>
+            </div>
+
+            <div className="ledger-table-wrap">
+              <table className="ledger-table num">
+                <thead>
+                  <tr>
+                    <th>Token</th>
+                    <th>Paper FDV</th>
+                    <th>Live Pool Reserve</th>
+                    <th>Exit Cashout ({fmtUsd(simSellUsd)})</th>
+                    <th>Price Impact</th>
+                    <th>Ghost Cap %</th>
+                    <th>Audit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topTokens.length > 0 ? (
+                    topTokens.map((t) => {
+                      const sim = computeConstantProductExit(simSellUsd, t.reserveUsd);
+                      return (
+                        <tr key={t.mint}>
+                          <td>
+                            <strong style={{ color: 'var(--ink)' }}>{t.symbol}</strong>{' '}
+                            <span className="mono" style={{ fontSize: 12, color: 'var(--muted-dim)' }}>
+                              {t.mint.slice(0, 4)}...{t.mint.slice(-4)}
+                            </span>
+                          </td>
+                          <td>{fmtUsd(t.fdvUsd)}</td>
+                          <td style={{ color: 'var(--emerald)' }}>{fmtUsd(t.reserveUsd)}</td>
+                          <td>
+                            <strong style={{ color: 'var(--ink)' }}>{fmtUsd(sim.realExitUsd)}</strong>
+                          </td>
+                          <td style={{ color: sim.priceImpactPct > 15 ? 'var(--err)' : 'var(--muted)' }}>
+                            {sim.priceImpactPct}%
+                          </td>
+                          <td style={{ color: t.ghostCap.ghostCapPct > 90 ? 'var(--err)' : 'var(--ink)', fontWeight: 700 }}>
+                            {t.ghostCap.ghostCapPct}%
+                          </td>
+                          <td>
+                            <Link href="/app" style={{ color: 'var(--emerald)', fontWeight: 600 }}>
+                              Inspect ↗
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={7} style={{ color: 'var(--muted)', padding: '28px 12px' }}>
+                        Loading live Solana DEX pools from CoinGecko Onchain API...
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="ledger-foot">
+              <span className="mono">
+                {sourceUrl ? `Source: ${sourceUrl}` : 'Source: CoinGecko Onchain Solana Trending Pools API'}
+              </span>
+              <Link href="/app" style={{ color: 'var(--emerald)', fontWeight: 600 }}>
+                Open Full Multi-Pool &amp; Wallet Cockpit →
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 5: Sticky Left / Flowing Right Hairline Architecture Ledger (Zero Cards) */}
+        <section id="how-it-works" className="split-ledger-band">
+          <div className="wrap split-ledger">
+            <div className="split-sticky">
+              <h2>Paper valuation is a headline. Pool depth is the exit.</h2>
+              <p>
+                GhostCap replaces surface market caps with deterministic reserve accounting across every active Solana DEX pool, plus zero-wallet RPC scans and verifiable on-chain proofs.
+              </p>
+              <Link href="/app" className="btn-pill-light">
+                Launch Live Cockpit
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+
+            <div className="split-rows">
+              <div className="split-row">
+                <div className="split-row-head">
+                  <h3>Multi-Pool CoinGecko Reserve Aggregation</h3>
+                  <span className="split-row-meta mono">/networks/solana/tokens/&#123;mint&#125;/pools</span>
+                </div>
+                <p>
+                  Sums live USD reserves across Raydium, Meteora, Orca, and PumpSwap rather than relying on a single top pool or stale price feed. Every number exposes its exact CoinGecko API source URL.
+                </p>
               </div>
 
-              <div className="showcase-grid">
-                <div className="feature-card">
-                  <div className="feature-preview num">
-                    <div style={{ fontSize: 12, color: '#6B7280', marginBottom: 10, fontWeight: 600 }}>
-                      LIVE TRENDING SOLANA LONG TAIL
-                    </div>
-                    {topTokens.length > 0 ? (
-                      topTokens.slice(0, 3).map((t) => (
-                        <div
-                          key={t.mint}
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: '84px 1fr auto',
-                            alignItems: 'center',
-                            gap: 8,
-                            padding: '8px 0',
-                            borderBottom: '1px solid #EEF1EE',
-                            fontSize: 13.5,
-                          }}
-                        >
-                          <strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.symbol}</strong>
-                          <span style={{ color: '#4B5563' }}>{fmtUsd(t.fdvUsd)} FDV</span>
-                          <span style={{ color: '#B42318', fontWeight: 700, textAlign: 'right' }}>{t.ghostCap.ghostCapPct}% Ghost</span>
-                        </div>
-                      ))
-                    ) : (
-                      <div style={{ fontSize: 13.5, color: '#6B7280' }}>Loading live CoinGecko pools...</div>
-                    )}
-                  </div>
-                  <div>
-                    <h3>Constant-Product Exit Simulator</h3>
-                    <p>Drag sell size from $100 to $50,000 and watch exact AMM price impact across every Solana DEX pool.</p>
-                  </div>
+              <div className="split-row">
+                <div className="split-row-head">
+                  <h3>Deterministic Constant-Product Exit Math</h3>
+                  <span className="split-row-meta mono">out = (R · sell) / (R + sell)</span>
                 </div>
+                <p>
+                  Models the quote-side AMM reserve directly to compute exact USD cashout and percentage slippage for any trade size from $100 to $50,000, exposing when 90%+ of headline FDV cannot exit.
+                </p>
+              </div>
 
-                <div className="feature-card">
-                  <div className="feature-preview num">
-                    <div style={{ fontSize: 12, color: '#6B7280', marginBottom: 8, fontWeight: 600 }}>
-                      SOLANA RPC + BLINKS ON-CHAIN PROOF
-                    </div>
-                    <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 8 }}>
-                      Paper vs. Cashout
-                    </div>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 12.5, marginBottom: 12 }}>
-                      <span style={{ background: '#E6F5EF', color: '#12805C', padding: '4px 10px', borderRadius: 6, fontWeight: 600 }}>
-                        Zero-Wallet RPC Scan
-                      </span>
-                      <span style={{ background: '#EEF2F6', color: '#0F1419', padding: '4px 10px', borderRadius: 6, fontWeight: 600 }}>
-                        actions.json Solana Blink
-                      </span>
-                    </div>
-                    <div
-                      className="mono"
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: 12,
-                        color: '#4B5563',
-                        paddingTop: 10,
-                        borderTop: '1px solid #EEF1EE',
-                      }}
-                    >
-                      <span>MemoSq4g...mfcHr</span>
-                      <span style={{ color: '#12805C', fontWeight: 600 }}>Mainnet-Beta RPC</span>
-                    </div>
-                  </div>
-                  <div>
-                    <h3>Wallet Truth Check &amp; Memo Blinks</h3>
-                    <p>Paste any Solana address to compare displayed balances against real cashout value, and stamp snapshots on-chain.</p>
-                  </div>
+              <div className="split-row">
+                <div className="split-row-head">
+                  <h3>Zero-Wallet Solana Mainnet-Beta RPC Scan</h3>
+                  <span className="split-row-meta mono">getParsedTokenAccountsByOwner</span>
                 </div>
+                <p>
+                  Paste any public Solana wallet address without connecting keys. GhostCap reads live SPL balances from Solana Mainnet-Beta and compares displayed portfolio value against actual exitable cash.
+                </p>
+              </div>
+
+              <div className="split-row">
+                <div className="split-row-head">
+                  <h3>On-Chain Solana Actions &amp; Memo Blinks</h3>
+                  <span className="split-row-meta mono">MemoSq4g...mfcHr</span>
+                </div>
+                <p>
+                  Exposes CORS-compliant /actions.json and /api/actions/audit endpoints that construct a real signable Solana Memo transaction anchoring a token&apos;s Ghost Cap % snapshot permanently on-chain.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 6: Edge-to-Edge Architectural Proof Band & Closing CTA (Zero Cards) */}
+        <section id="verify" className="arch-band">
+          <div className="wrap arch-grid num">
+            <div className="arch-cell">
+              <div className="arch-cell-val">Live CoinGecko Onchain</div>
+              <p>
+                Direct support for Pro (<code className="mono">x-cg-pro-api-key</code>), Demo (<code className="mono">x-cg-demo-api-key</code>), and public GeckoTerminal Solana endpoints with zero mocked arrays.
+              </p>
+            </div>
+            <div className="arch-cell">
+              <div className="arch-cell-val">Solana Mainnet-Beta</div>
+              <p>
+                Live RPC token account scanning plus signable Solana Actions / Blinks transactions targeting the official SPL Memo program.
+              </p>
+            </div>
+            <div className="arch-cell">
+              <div className="arch-cell-val">12 / 12 Vitest Invariants</div>
+              <p>
+                Deterministic unit tests covering multi-pool aggregation, whale sell-cap bounds, zero-reserve hardening, and Solana Memo TX serialization.
+              </p>
+            </div>
+          </div>
+
+          <div className="closing-band">
+            <div className="wrap">
+              <h2>Check real liquidity before you sign.</h2>
+              <p>
+                Audit any Solana token mint, inspect every live DEX pool reserve, or scan any wallet address in seconds.
+              </p>
+              <div className="hero-actions">
+                <Link href="/app" className="btn-pill-light">
+                  Open Live Cockpit
+                  <span aria-hidden="true">→</span>
+                </Link>
+                <a
+                  href="https://github.com/GreatSage-dev/ghostcap"
+                  target="_blank"
+                  rel="noopener"
+                  className="btn-pill-ghost"
+                >
+                  View Source on GitHub
+                </a>
               </div>
             </div>
           </div>

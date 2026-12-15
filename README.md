@@ -6,6 +6,7 @@ Every Solana long-tail token shows a headline market cap (FDV), but constant-pro
 
 ## Screenshots
 
+![GhostCap Landing Page](docs/screenshot-hero.png)
 ![GhostCap Live Token Audit](docs/screenshot-audit.png)
 ![GhostCap Live Long-Tail Index](docs/screenshot-index.png)
 
@@ -22,7 +23,7 @@ Every Solana long-tail token shows a headline market cap (FDV), but constant-pro
 ```bash
 cp .env.example .env.local
 npm install
-npm test        # 4/4 Vitest constant-product & edge-case tests
+npm test        # 12/12 Vitest constant-product, edge-case & Solana Memo TX tests
 npm run build   # Production Next.js build
 npm run dev     # Open http://localhost:3000
 ```

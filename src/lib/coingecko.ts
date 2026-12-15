@@ -50,9 +50,13 @@ function getCoinGeckoConfig(): { baseUrl: string; headers: Record<string, string
 }
 
 async function fetchJson(url: string, headers: Record<string, string>) {
-  const res = await fetch(url, { headers, next: { revalidate: 20 } });
+  const res = await fetch(url, {
+    headers,
+    next: { revalidate: 20 },
+    signal: AbortSignal.timeout(8000),
+  });
   if (!res.ok) {
-    throw new Error(`CoinGecko API ${res.status} on ${url}`);
+    throw new Error(`CoinGecko API ${res.status}`);
   }
   return res.json();
 }
@@ -116,7 +120,7 @@ export async function fetchSolanaTokenAudit(mint: string): Promise<TokenAuditDat
 
   const [tokJson, poolsJson] = await Promise.all([
     fetchJson(tokenUrl, headers),
-    fetchJson(poolsUrl, headers).catch(() => ({ data: [] })),
+    fetchJson(poolsUrl, headers),
   ]);
 
   const attr = tokJson.data?.attributes ?? {};

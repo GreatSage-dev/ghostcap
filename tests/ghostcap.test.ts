@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { Keypair } from '@solana/web3.js';
 import { computeConstantProductExit, computeGhostCap } from '../src/lib/ghostcap';
-import { buildGhostCapMemoTransaction, MEMO_PROGRAM_ID } from '../src/lib/solana';
+import {
+  buildGhostCapMemoTransaction,
+  isValidSolanaAddress,
+  MEMO_PROGRAM_ID,
+  TOKEN_2022_PROGRAM_ID,
+} from '../src/lib/solana';
 
 describe('GhostCap constant-product AMM & adversarial edge-case suite', () => {
   it('computes exact x*y=k exit cashout and price impact', () => {
@@ -119,5 +124,16 @@ describe('GhostCap constant-product AMM & adversarial edge-case suite', () => {
     );
     expect(gc.ghostCapPct).toBe(0);
     expect(gc.verdict).toBe('HEALTHY');
+  });
+
+  it('validates Solana base58 mint addresses and rejects malformed/injection inputs', () => {
+    expect(isValidSolanaAddress('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')).toBe(true);
+    expect(isValidSolanaAddress('')).toBe(false);
+    expect(isValidSolanaAddress('../etc/passwd')).toBe(false);
+    expect(isValidSolanaAddress('not-a-valid-solana-mint!')).toBe(false);
+  });
+
+  it('targets official SPL Token-2022 program ID for modern long-tail wallet scans', () => {
+    expect(TOKEN_2022_PROGRAM_ID.toBase58()).toBe('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb');
   });
 });

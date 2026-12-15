@@ -605,14 +605,6 @@ export default function CockpitPage() {
                     >
                       {copiedKey === 'markdown' ? 'Copied ✓' : 'Copy Audit Report (Markdown)'}
                     </button>
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      onClick={handleExportPoolsCsv}
-                      disabled={pools.length === 0}
-                    >
-                      Export Pools CSV
-                    </button>
                   </div>
 
                   <div className="verify-links">

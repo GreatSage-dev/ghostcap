@@ -5,6 +5,17 @@ export const SOLANA_RPC =
 
 export const MEMO_PROGRAM_ID = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 export const TOKEN_PROGRAM_ID = new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
+export const TOKEN_2022_PROGRAM_ID = new PublicKey('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb');
+
+export function isValidSolanaAddress(address: string): boolean {
+  if (!address || address.length < 32 || address.length > 44) return false;
+  try {
+    new PublicKey(address);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export interface WalletTokenHolding {
   mint: string;
@@ -18,17 +29,22 @@ export async function fetchWalletHoldings(walletAddress: string): Promise<{
   const pubkey = new PublicKey(walletAddress);
   const conn = new Connection(SOLANA_RPC, 'confirmed');
 
-  const [lamports, tokenAccounts] = await Promise.all([
+  const [lamports, legacyAccounts, token2022Accounts] = await Promise.all([
     conn.getBalance(pubkey),
     conn.getParsedTokenAccountsByOwner(pubkey, { programId: TOKEN_PROGRAM_ID }),
+    conn
+      .getParsedTokenAccountsByOwner(pubkey, { programId: TOKEN_2022_PROGRAM_ID })
+      .catch(() => ({ value: [] })),
   ]);
 
+  const seenMints = new Set<string>();
   const holdings: WalletTokenHolding[] = [];
-  for (const item of tokenAccounts.value) {
+  for (const item of [...legacyAccounts.value, ...token2022Accounts.value]) {
     const info = item.account.data.parsed?.info;
     const uiAmount = Number(info?.tokenAmount?.uiAmount ?? 0);
     const mint = String(info?.mint ?? '');
-    if (mint && uiAmount > 0) {
+    if (mint && uiAmount > 0 && !seenMints.has(mint)) {
+      seenMints.add(mint);
       holdings.push({ mint, uiAmount });
     }
   }

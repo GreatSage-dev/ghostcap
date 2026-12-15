@@ -23,7 +23,7 @@ Every Solana long-tail token shows a headline market cap (FDV), but constant-pro
 ```bash
 cp .env.example .env.local
 npm install
-npm test        # 12/12 Vitest constant-product, edge-case & Solana Memo TX tests
+npm test        # 14/14 Vitest constant-product, validation & Solana Memo TX tests
 npm run build   # Production Next.js build
 npm run dev     # Open http://localhost:3000
 ```
